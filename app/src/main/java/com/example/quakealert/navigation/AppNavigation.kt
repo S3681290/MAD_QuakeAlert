@@ -22,7 +22,6 @@ import androidx.navigation.compose.rememberNavController
 import com.example.quakealert.screens.AlertsSettingsScreen
 import com.example.quakealert.screens.MapDetailScreen
 import com.example.quakealert.screens.RecentQuakesScreen
-import com.example.quakealert.screens.SplashScreen
 import com.example.quakealert.viewmodel.QuakeViewModel
 
 @Composable
@@ -39,27 +38,15 @@ fun AppNavigation() {
 
     Scaffold(
         bottomBar = {
-            // do not show the bottom bar on the splash screen
-            if (currentRoute != Screen.Splash.route) {
-                BottomBar(navController, currentRoute)
-            }
+            BottomBar(navController, currentRoute)
         }
     ) { innerPadding ->
 
         NavHost(
             navController = navController,
-            startDestination = Screen.Splash.route,
+            startDestination = Screen.RecentQuakes.route,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable(Screen.Splash.route) {
-                SplashScreen(onFinished = {
-                    navController.navigate(Screen.RecentQuakes.route) {
-                        // remove the splash screen so back does not return to it
-                        popUpTo(Screen.Splash.route) { inclusive = true }
-                    }
-                })
-            }
-
             composable(Screen.RecentQuakes.route) {
                 RecentQuakesScreen(quakeViewModel)
             }
@@ -102,7 +89,6 @@ fun BottomBar(navController: NavController, currentRoute: String?) {
     }
 }
 
-// this moves to a screen without making many copies of it
 fun goToScreen(navController: NavController, route: String) {
     navController.navigate(route) {
         popUpTo(Screen.RecentQuakes.route)
