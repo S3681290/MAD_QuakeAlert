@@ -15,8 +15,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,11 +33,20 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecentQuakesScreen(viewModel: QuakeViewModel) {
 
-    // I copy the error into a normal variable so I can check it easily
+    // I copy these into normal variables so I can check them easily
     val error = viewModel.errorMessage
+    val info = viewModel.infoMessage
+
+    // the text for the time of the last update
+    val lastUpdateText = if (viewModel.lastUpdateTime == 0L) {
+        "Not updated yet"
+    } else {
+        "Last updated " + formatTime(viewModel.lastUpdateTime)
+    }
 
     Column(
         modifier = Modifier
@@ -53,22 +64,38 @@ fun RecentQuakesScreen(viewModel: QuakeViewModel) {
                 text = "Recent Earthquakes",
                 style = MaterialTheme.typography.headlineSmall
             )
-            Button(onClick = { viewModel.loadQuakes() }) {
+            Button(onClick = { viewModel.refreshQuakes() }) {
                 Text("Refresh")
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            text = lastUpdateText,
+            style = MaterialTheme.typography.bodySmall
+        )
 
-        if (viewModel.isLoading) {
-            // show a loading circle in the middle
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // a small message box, for example when there is no internet
+        if (info != null) {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = info,
+                    modifier = Modifier.padding(12.dp)
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+
+        if (viewModel.isLoading && viewModel.quakeList.isEmpty()) {
+            // nothing is saved yet, so show a loading circle in the middle
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
             }
-        } else if (error != null) {
+        } else if (error != null && viewModel.quakeList.isEmpty()) {
             // show the error message and a try again button
             Box(
                 modifier = Modifier.fillMaxSize(),
@@ -81,16 +108,27 @@ fun RecentQuakesScreen(viewModel: QuakeViewModel) {
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(12.dp))
-                    Button(onClick = { viewModel.loadQuakes() }) {
+                    Button(onClick = { viewModel.refreshQuakes() }) {
                         Text("Try again")
                     }
                 }
             }
         } else {
-            // show the list
-            LazyColumn {
-                items(viewModel.quakeList) { quake ->
-                    QuakeItem(quake)
+            // show the list, the user can pull it down to refresh
+            PullToRefreshBox(
+                isRefreshing = viewModel.isLoading,
+                onRefresh = { viewModel.refreshQuakes() },
+                modifier = Modifier.fillMaxSize()
+            ) {
+                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    if (viewModel.quakeList.isEmpty()) {
+                        item {
+                            Text("No earthquakes to show.")
+                        }
+                    }
+                    items(viewModel.quakeList, key = { it.id }) { quake ->
+                        QuakeItem(quake)
+                    }
                 }
             }
         }

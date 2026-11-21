@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    id("com.google.devtools.ksp")
 }
 
 android {
@@ -65,4 +66,10 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.8.5")
     // ViewModel keeps the data when the screen changes
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+
+    // Room saves the earthquakes on the phone
+    implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    // KSP builds the Room code while the app is built
+    ksp("androidx.room:room-compiler:2.6.1")
 }

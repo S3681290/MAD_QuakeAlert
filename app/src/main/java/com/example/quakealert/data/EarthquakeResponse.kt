@@ -7,6 +7,7 @@ data class EarthquakeResponse(
 
 // One earthquake in the answer
 data class Feature(
+    val id: String?,
     val properties: Properties?,
     val geometry: Geometry?
 )
