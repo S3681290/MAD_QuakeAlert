@@ -1,5 +1,6 @@
 package com.example.quakealert.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,11 +36,14 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RecentQuakesScreen(viewModel: QuakeViewModel) {
+fun RecentQuakesScreen(viewModel: QuakeViewModel, onQuakeClick: (String) -> Unit) {
 
     // I copy these into normal variables so I can check them easily
     val error = viewModel.errorMessage
     val info = viewModel.infoMessage
+
+    // the earthquakes after the size and time filters are used
+    val shownList = viewModel.filteredList
 
     // the text for the time of the last update
     val lastUpdateText = if (viewModel.lastUpdateTime == 0L) {
@@ -73,6 +77,11 @@ fun RecentQuakesScreen(viewModel: QuakeViewModel) {
             text = lastUpdateText,
             style = MaterialTheme.typography.bodySmall
         )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // the size and time filters
+        FilterBar(viewModel)
 
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -121,13 +130,20 @@ fun RecentQuakesScreen(viewModel: QuakeViewModel) {
                 modifier = Modifier.fillMaxSize()
             ) {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    if (viewModel.quakeList.isEmpty()) {
+                    if (shownList.isEmpty()) {
                         item {
-                            Text("No earthquakes to show.")
+                            if (viewModel.quakeList.isEmpty()) {
+                                Text("No earthquakes to show.")
+                            } else {
+                                Text("No earthquakes match the filters.")
+                            }
                         }
                     }
-                    items(viewModel.quakeList, key = { it.id }) { quake ->
-                        QuakeItem(quake)
+                    items(shownList, key = { it.id }) { quake ->
+                        QuakeItem(
+                            quake = quake,
+                            onClick = { onQuakeClick(quake.id) }
+                        )
                     }
                 }
             }
@@ -135,14 +151,15 @@ fun RecentQuakesScreen(viewModel: QuakeViewModel) {
     }
 }
 
-// This shows one earthquake as a card
+// This shows one earthquake as a card, the user can tap it
 @Composable
-fun QuakeItem(quake: Earthquake) {
+fun QuakeItem(quake: Earthquake, onClick: () -> Unit) {
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
+            .clickable { onClick() }
     ) {
         Row(
             modifier = Modifier.padding(12.dp),

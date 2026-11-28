@@ -20,4 +20,8 @@ interface EarthquakeDao {
     // removes the earthquakes that are older than the given time
     @Query("DELETE FROM earthquakes WHERE time < :limitTime")
     suspend fun deleteOlderThan(limitTime: Long)
+
+    // finds one earthquake by its id, the answer is null if it is not found
+    @Query("SELECT * FROM earthquakes WHERE id = :quakeId LIMIT 1")
+    suspend fun getEarthquakeById(quakeId: String): Earthquake?
 }

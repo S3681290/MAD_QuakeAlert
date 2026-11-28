@@ -13,6 +13,11 @@ class EarthquakeRepository(
         return dao.getAllEarthquakes()
     }
 
+    // gets one earthquake for the detail screen
+    suspend fun getEarthquakeById(id: String): Earthquake? {
+        return dao.getEarthquakeById(id)
+    }
+
     fun getLastUpdateTime(): Long {
         return prefs.getLastUpdateTime()
     }

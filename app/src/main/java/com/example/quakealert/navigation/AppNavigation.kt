@@ -15,12 +15,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.quakealert.screens.AlertsSettingsScreen
-import com.example.quakealert.screens.MapDetailScreen
+import com.example.quakealert.screens.MapScreen
+import com.example.quakealert.screens.QuakeDetailScreen
 import com.example.quakealert.screens.RecentQuakesScreen
 import com.example.quakealert.viewmodel.QuakeViewModel
 
@@ -48,11 +51,36 @@ fun AppNavigation() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Screen.RecentQuakes.route) {
-                RecentQuakesScreen(quakeViewModel)
+                RecentQuakesScreen(
+                    viewModel = quakeViewModel,
+                    onQuakeClick = { id ->
+                        navController.navigate(Screen.QuakeDetail.createRoute(id))
+                    }
+                )
             }
 
-            composable(Screen.MapDetail.route) {
-                MapDetailScreen()
+            composable(Screen.QuakeMap.route) {
+                MapScreen(
+                    viewModel = quakeViewModel,
+                    onQuakeClick = { id ->
+                        navController.navigate(Screen.QuakeDetail.createRoute(id))
+                    }
+                )
+            }
+
+            // only the id of the earthquake is sent to the detail screen
+            composable(
+                route = Screen.QuakeDetail.route,
+                arguments = listOf(navArgument("quakeId") { type = NavType.StringType })
+            ) { entry ->
+                val quakeId = entry.arguments?.getString("quakeId")
+                if (quakeId != null) {
+                    QuakeDetailScreen(
+                        quakeId = quakeId,
+                        viewModel = quakeViewModel,
+                        onBack = { navController.popBackStack() }
+                    )
+                }
             }
 
             composable(Screen.AlertsSettings.route) {
@@ -74,8 +102,8 @@ fun BottomBar(navController: NavController, currentRoute: String?) {
         )
 
         NavigationBarItem(
-            selected = currentRoute == Screen.MapDetail.route,
-            onClick = { goToScreen(navController, Screen.MapDetail.route) },
+            selected = currentRoute == Screen.QuakeMap.route,
+            onClick = { goToScreen(navController, Screen.QuakeMap.route) },
             icon = { Icon(Icons.Default.Place, contentDescription = "Map") },
             label = { Text("Map") }
         )
@@ -89,6 +117,7 @@ fun BottomBar(navController: NavController, currentRoute: String?) {
     }
 }
 
+// this moves to a screen without making many copies of it
 fun goToScreen(navController: NavController, route: String) {
     navController.navigate(route) {
         popUpTo(Screen.RecentQuakes.route)

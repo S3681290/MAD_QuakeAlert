@@ -72,4 +72,12 @@ dependencies {
     implementation("androidx.room:room-ktx:2.6.1")
     // KSP builds the Room code while the app is built
     ksp("androidx.room:room-compiler:2.6.1")
+
+    // Room saves the earthquakes on the phone
+    implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    ksp("androidx.room:room-compiler:2.6.1")
+
+    // osmdroid shows the map (OpenStreetMap), it needs no key
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
 }
