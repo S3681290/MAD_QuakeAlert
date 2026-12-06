@@ -12,7 +12,6 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
 
-        // this keeps the one copy of the database
         @Volatile
         private var instance: AppDatabase? = null
 
@@ -22,7 +21,6 @@ abstract class AppDatabase : RoomDatabase() {
                 return oldCopy
             }
 
-            // synchronized makes sure two parts of the app do not build it at the same time
             return synchronized(this) {
                 val checkAgain = instance
                 if (checkAgain != null) {

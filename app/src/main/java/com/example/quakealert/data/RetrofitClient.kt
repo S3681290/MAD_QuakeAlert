@@ -7,7 +7,6 @@ object RetrofitClient {
 
     private const val BASE_URL = "https://earthquake.usgs.gov/"
 
-    // "by lazy" means it is only made when we first use it
     val api: EarthquakeApi by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)

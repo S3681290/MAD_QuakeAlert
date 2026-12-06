@@ -5,15 +5,12 @@ class EarthquakeRepository(
     private val prefs: AppPreferences
 ) {
 
-    // how many days the earthquakes stay on the phone
     private val daysToKeep = 7
 
-    // gets the earthquakes that are saved on the phone
     suspend fun getSavedEarthquakes(): List<Earthquake> {
         return dao.getAllEarthquakes()
     }
 
-    // gets one earthquake for the detail screen
     suspend fun getEarthquakeById(id: String): Earthquake? {
         return dao.getEarthquakeById(id)
     }
@@ -22,8 +19,6 @@ class EarthquakeRepository(
         return prefs.getLastUpdateTime()
     }
 
-    // gets new data from the internet and saves it on the phone
-    // if there is no internet, this function gives an error and the ViewModel catches it
     suspend fun refreshFromInternet() {
         val response = RetrofitClient.api.getEarthquakes()
         val features = response.features ?: emptyList()
@@ -35,7 +30,6 @@ class EarthquakeRepository(
             val properties = feature.properties
             val coordinates = feature.geometry?.coordinates
 
-            // skip this earthquake if something is missing
             if (id == null || properties == null || coordinates == null || coordinates.size < 3) {
                 continue
             }
@@ -60,13 +54,15 @@ class EarthquakeRepository(
             cleanList.add(earthquake)
         }
 
-        // remove the old earthquakes so the phone does not keep data it does not need
         val oneDay = 24L * 60 * 60 * 1000
         val limitTime = System.currentTimeMillis() - (daysToKeep * oneDay)
         dao.deleteOlderThan(limitTime)
 
-        // save the new earthquakes and the time of this update
         dao.insertAll(cleanList)
         prefs.saveLastUpdateTime(System.currentTimeMillis())
+    }
+
+    suspend fun deleteAllData() {
+        dao.deleteAll()
     }
 }

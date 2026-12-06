@@ -15,8 +15,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // setup for the map library
-        // the map pictures are saved in the private cache folder of the app
+
         val mapConfig = Configuration.getInstance()
         mapConfig.userAgentValue = packageName
         mapConfig.osmdroidBasePath = File(cacheDir, "osmdroid")

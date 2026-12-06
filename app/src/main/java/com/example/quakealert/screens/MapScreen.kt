@@ -4,22 +4,37 @@ import android.content.Context
 import android.graphics.Color as AndroidColor
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.quakealert.data.Earthquake
+import com.example.quakealert.ui.theme.MediumQuakeColor
+import com.example.quakealert.ui.theme.SmallQuakeColor
+import com.example.quakealert.ui.theme.StrongQuakeColor
 import com.example.quakealert.viewmodel.QuakeViewModel
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
@@ -32,7 +47,6 @@ fun MapScreen(viewModel: QuakeViewModel, onQuakeClick: (String) -> Unit) {
 
     val context = LocalContext.current
 
-    // the map is made one time and then kept
     val mapView = remember {
         MapView(context).apply {
             setTileSource(TileSourceFactory.MAPNIK)
@@ -40,28 +54,25 @@ fun MapScreen(viewModel: QuakeViewModel, onQuakeClick: (String) -> Unit) {
             controller.setZoom(2.5)
             controller.setCenter(GeoPoint(20.0, 0.0))
 
-            // the map credit that OpenStreetMap needs
             overlays.add(CopyrightOverlay(context))
         }
     }
 
-    // when the screen is closed, the map is released
     DisposableEffect(Unit) {
         onDispose { mapView.onDetach() }
     }
 
-    // the earthquakes after the size and time filters are used
-    // this is the same list that the Quakes screen shows
     val quakes = viewModel.filteredList
 
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp)
+            .fillMaxSize()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
-        Text(
-            text = "Earthquake Map",
-            style = MaterialTheme.typography.headlineSmall
+
+        ScreenHeader(
+            title = "Earthquake Map",
+            subtitle = quakes.size.toString() + " earthquakes on the map"
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -70,22 +81,53 @@ fun MapScreen(viewModel: QuakeViewModel, onQuakeClick: (String) -> Unit) {
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        AndroidView(
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            LegendItem(SmallQuakeColor, "Small")
+            LegendItem(MediumQuakeColor, "Medium")
+            LegendItem(StrongQuakeColor, "Strong")
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Box(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth(),
-            factory = { mapView },
-            update = { map ->
-                drawMarkers(map, quakes, onQuakeClick)
-            }
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+        ) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = { mapView },
+                update = { map ->
+                    drawMarkers(map, quakes, onQuakeClick)
+                }
+            )
+        }
+    }
+}
+
+@Composable
+fun LegendItem(color: Color, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(12.dp)
+                .clip(CircleShape)
+                .background(color)
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall
         )
     }
 }
 
-// puts one marker on the map for each earthquake
 fun drawMarkers(map: MapView, quakes: List<Earthquake>, onQuakeClick: (String) -> Unit) {
 
-    // remove the old markers, but keep the credit text
     map.overlays.removeAll { overlay -> overlay is Marker }
 
     for (quake in quakes) {
@@ -95,7 +137,6 @@ fun drawMarkers(map: MapView, quakes: List<Earthquake>, onQuakeClick: (String) -
         marker.icon = makeMarkerIcon(map.context, quake.magnitude)
         marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
 
-        // tapping the marker opens the detail screen
         marker.setOnMarkerClickListener { _, _ ->
             onQuakeClick(quake.id)
             true
@@ -107,7 +148,6 @@ fun drawMarkers(map: MapView, quakes: List<Earthquake>, onQuakeClick: (String) -
     map.invalidate()
 }
 
-// makes a coloured circle, a stronger earthquake gets a bigger circle
 fun makeMarkerIcon(context: Context, magnitude: Double): Drawable {
 
     val sizeInDp = if (magnitude >= 5.0) {

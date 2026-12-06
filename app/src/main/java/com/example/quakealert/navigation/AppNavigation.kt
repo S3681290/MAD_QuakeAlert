@@ -3,6 +3,7 @@ package com.example.quakealert.navigation
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
@@ -25,6 +26,7 @@ import com.example.quakealert.screens.AlertsSettingsScreen
 import com.example.quakealert.screens.MapScreen
 import com.example.quakealert.screens.QuakeDetailScreen
 import com.example.quakealert.screens.RecentQuakesScreen
+import com.example.quakealert.screens.SafetyTipsScreen
 import com.example.quakealert.viewmodel.QuakeViewModel
 
 @Composable
@@ -32,10 +34,8 @@ fun AppNavigation() {
 
     val navController = rememberNavController()
 
-    // one ViewModel for the whole app
     val quakeViewModel: QuakeViewModel = viewModel()
 
-    // this tells us which screen is open now
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
@@ -68,7 +68,6 @@ fun AppNavigation() {
                 )
             }
 
-            // only the id of the earthquake is sent to the detail screen
             composable(
                 route = Screen.QuakeDetail.route,
                 arguments = listOf(navArgument("quakeId") { type = NavType.StringType })
@@ -84,7 +83,11 @@ fun AppNavigation() {
             }
 
             composable(Screen.AlertsSettings.route) {
-                AlertsSettingsScreen()
+                AlertsSettingsScreen(quakeViewModel)
+            }
+
+            composable(Screen.SafetyTips.route) {
+                SafetyTipsScreen()
             }
         }
     }
@@ -114,10 +117,16 @@ fun BottomBar(navController: NavController, currentRoute: String?) {
             icon = { Icon(Icons.Default.Settings, contentDescription = "Alerts and Settings") },
             label = { Text("Alerts") }
         )
+
+        NavigationBarItem(
+            selected = currentRoute == Screen.SafetyTips.route,
+            onClick = { goToScreen(navController, Screen.SafetyTips.route) },
+            icon = { Icon(Icons.Default.Info, contentDescription = "Safety Tips") },
+            label = { Text("Safety") }
+        )
     }
 }
 
-// this moves to a screen without making many copies of it
 fun goToScreen(navController: NavController, route: String) {
     navController.navigate(route) {
         popUpTo(Screen.RecentQuakes.route)

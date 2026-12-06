@@ -9,21 +9,22 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.quakealert.data.DistanceFilter
 import com.example.quakealert.data.SizeFilter
 import com.example.quakealert.data.TimeFilter
 import com.example.quakealert.viewmodel.QuakeViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FilterBar(viewModel: QuakeViewModel) {
 
     Column {
 
-        // first row, the size filter
+        FilterLabel("Size")
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -39,7 +40,7 @@ fun FilterBar(viewModel: QuakeViewModel) {
 
         Spacer(modifier = Modifier.height(4.dp))
 
-        // second row, the time filter
+        FilterLabel("Time")
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -52,5 +53,38 @@ fun FilterBar(viewModel: QuakeViewModel) {
                 )
             }
         }
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        if (viewModel.hasLocation) {
+            FilterLabel("Distance")
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                for (option in DistanceFilter.entries) {
+                    FilterChip(
+                        selected = viewModel.selectedDistance == option,
+                        onClick = { viewModel.changeDistanceFilter(option) },
+                        label = { Text(option.label) }
+                    )
+                }
+            }
+        } else {
+            Text(
+                text = "Allow location on the Alerts tab to see distances and filter by distance.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
+}
+
+@Composable
+fun FilterLabel(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }

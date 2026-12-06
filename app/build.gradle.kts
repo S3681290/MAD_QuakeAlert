@@ -80,4 +80,12 @@ dependencies {
 
     // osmdroid shows the map (OpenStreetMap), it needs no key
     implementation("org.osmdroid:osmdroid-android:6.1.20")
+
+    // osmdroid shows the map (OpenStreetMap), it needs no key
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
+
+    // WorkManager runs the background checks
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
+    // Google location gets the approximate location of the phone
+    implementation("com.google.android.gms:play-services-location:21.3.0")
 }
