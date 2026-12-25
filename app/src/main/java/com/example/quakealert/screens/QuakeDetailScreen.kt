@@ -118,6 +118,7 @@ fun QuakeDetails(quake: Earthquake, distanceKm: Double?) {
             DetailRow("Latitude", "%.3f".format(quake.latitude))
             DetailRow("Longitude", "%.3f".format(quake.longitude))
 
+            // the distance is only shown when the location is known
             if (distanceKm != null) {
                 DetailRow("Distance from you", "%.0f".format(distanceKm) + " km")
             }

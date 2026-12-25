@@ -15,7 +15,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-
         val mapConfig = Configuration.getInstance()
         mapConfig.userAgentValue = packageName
         mapConfig.osmdroidBasePath = File(cacheDir, "osmdroid")

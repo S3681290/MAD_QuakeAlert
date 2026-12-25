@@ -8,8 +8,10 @@ import androidx.room.Query
 @Dao
 interface EarthquakeDao {
 
+
     @Query("SELECT * FROM earthquakes ORDER BY time DESC")
     suspend fun getAllEarthquakes(): List<Earthquake>
+
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(earthquakes: List<Earthquake>)

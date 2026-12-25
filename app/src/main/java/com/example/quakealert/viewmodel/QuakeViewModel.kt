@@ -47,13 +47,10 @@ class QuakeViewModel(application: Application) : AndroidViewModel(application) {
     val hasLocation: Boolean
         get() = userLatitude != null && userLongitude != null
 
-    // the alert settings, they are read from the private storage
     var alertsOn by mutableStateOf(preferences.isAlertsOn())
     var alertSize by mutableStateOf(preferences.getAlertSize())
     var alertDistance by mutableStateOf(preferences.getAlertDistance())
 
-    // the list after the filters are used
-    // the list screen and the map screen both use this list
     val filteredList: List<Earthquake>
         get() {
             val oneHour = 60L * 60 * 1000
@@ -63,7 +60,6 @@ class QuakeViewModel(application: Application) : AndroidViewModel(application) {
                 val bigEnough = quake.magnitude >= selectedSize.minMagnitude
                 val newEnough = quake.time >= limitTime
 
-                // the distance filter only works when the location is known
                 var closeEnough = true
                 if (hasLocation && selectedDistance != DistanceFilter.ANY) {
                     val distance = distanceTo(quake)
@@ -74,18 +70,15 @@ class QuakeViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
 
-    // these two are used to stop too many refreshes
     private var lastRefreshTry = 0L
     private val waitTime = 10 * 1000L
 
     init {
-        // use the location that was saved before
         if (preferences.hasUserLocation()) {
             userLatitude = preferences.getUserLatitude()
             userLongitude = preferences.getUserLongitude()
         }
 
-        // try to find the location again, this does nothing without the permission
         refreshLocation()
 
         viewModelScope.launch {
@@ -97,7 +90,6 @@ class QuakeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // finds the approximate location and saves it in the private storage
     fun refreshLocation() {
         viewModelScope.launch {
             val location = getApproximateLocation(app)
@@ -109,7 +101,6 @@ class QuakeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // the distance from the user to one earthquake, null if the location is not known
     fun distanceTo(quake: Earthquake): Double? {
         val lat = userLatitude
         val lon = userLongitude
@@ -131,7 +122,6 @@ class QuakeViewModel(application: Application) : AndroidViewModel(application) {
         selectedDistance = filter
     }
 
-    // turns the background checks on or off
     fun changeAlertsOn(on: Boolean) {
         alertsOn = on
         preferences.setAlertsOn(on)
@@ -153,17 +143,13 @@ class QuakeViewModel(application: Application) : AndroidViewModel(application) {
         preferences.saveAlertDistance(distance)
     }
 
-    // removes everything that the app saved on the phone
     fun deleteAllData() {
         viewModelScope.launch {
-            // stop the background checks first
             AlertScheduler.stopChecks(app)
 
-            // remove the saved earthquakes and the saved values
             repository.deleteAllData()
             preferences.clearAll()
 
-            // reset the values that the screens are showing
             quakeList = emptyList()
             lastUpdateTime = 0L
             userLatitude = null
@@ -179,11 +165,9 @@ class QuakeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-
     suspend fun findQuake(id: String): Earthquake? {
         return repository.getEarthquakeById(id)
     }
-
 
     fun refreshQuakes() {
         val now = System.currentTimeMillis()
@@ -208,7 +192,6 @@ class QuakeViewModel(application: Application) : AndroidViewModel(application) {
             quakeList = repository.getSavedEarthquakes()
             lastUpdateTime = repository.getLastUpdateTime()
         } catch (e: Exception) {
-
             if (quakeList.isEmpty()) {
                 errorMessage = "Could not load earthquakes. Please check your internet and try again."
             } else {

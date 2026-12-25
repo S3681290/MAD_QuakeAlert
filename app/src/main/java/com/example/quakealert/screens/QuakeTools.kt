@@ -18,7 +18,6 @@ fun getMagnitudeColor(magnitude: Double): Color {
     }
 }
 
-
 fun getSizeLevel(magnitude: Double): String {
     return if (magnitude >= 5.0) {
         "Strong earthquake"
@@ -33,7 +32,6 @@ fun formatTime(timeInMillis: Long): String {
     val format = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
     return format.format(Date(timeInMillis))
 }
-
 
 fun timeAgo(timeInMillis: Long, now: Long = System.currentTimeMillis()): String {
     val minutes = (now - timeInMillis) / (60 * 1000)

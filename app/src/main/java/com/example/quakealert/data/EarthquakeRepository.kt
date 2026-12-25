@@ -19,6 +19,10 @@ class EarthquakeRepository(
         return prefs.getLastUpdateTime()
     }
 
+    suspend fun deleteAllData() {
+        dao.deleteAll()
+    }
+
     suspend fun refreshFromInternet() {
         val response = RetrofitClient.api.getEarthquakes()
         val features = response.features ?: emptyList()
@@ -60,9 +64,5 @@ class EarthquakeRepository(
 
         dao.insertAll(cleanList)
         prefs.saveLastUpdateTime(System.currentTimeMillis())
-    }
-
-    suspend fun deleteAllData() {
-        dao.deleteAll()
     }
 }

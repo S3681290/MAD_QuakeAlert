@@ -36,6 +36,7 @@ class AppPreferences(context: Context) {
     }
 
 
+
     fun setAlertsOn(on: Boolean) {
         prefs.edit().putBoolean("alerts_on", on).apply()
     }
@@ -81,7 +82,9 @@ class AppPreferences(context: Context) {
     fun saveAlerted(id: String) {
         val oldIds = prefs.getStringSet("alerted_ids", emptySet()) ?: emptySet()
 
+
         val newIds = HashSet(oldIds)
+
 
         if (newIds.size > 200) {
             newIds.clear()

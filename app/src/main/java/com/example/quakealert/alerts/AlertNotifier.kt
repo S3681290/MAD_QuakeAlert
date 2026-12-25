@@ -27,6 +27,7 @@ object AlertNotifier {
         return result == PackageManager.PERMISSION_GRANTED
     }
 
+
     private fun makeChannel(context: Context) {
         val channel = NotificationChannel(
             CHANNEL_ID,
@@ -41,6 +42,7 @@ object AlertNotifier {
         manager.createNotificationChannel(channel)
     }
 
+
     fun sendQuakeAlert(context: Context, quake: Earthquake, distanceKm: Double): Boolean {
         if (!areNotificationsAllowed(context)) {
             return false
@@ -52,6 +54,7 @@ object AlertNotifier {
         showNotification(context, quake.id.hashCode(), title, text)
         return true
     }
+
 
     fun sendTestAlert(context: Context): Boolean {
         if (!areNotificationsAllowed(context)) {

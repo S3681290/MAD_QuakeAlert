@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -63,6 +62,7 @@ fun RecentQuakesScreen(viewModel: QuakeViewModel, onQuakeClick: (String) -> Unit
     ) {
 
         ScreenHeader(title = "Recent Earthquakes", subtitle = summary)
+
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -128,7 +128,6 @@ fun RecentQuakesScreen(viewModel: QuakeViewModel, onQuakeClick: (String) -> Unit
                 }
             }
         } else {
-
             PullToRefreshBox(
                 isRefreshing = viewModel.isLoading,
                 onRefresh = { viewModel.refreshQuakes() },
@@ -173,7 +172,6 @@ fun QuakeItem(quake: Earthquake, distanceKm: Double?, onClick: () -> Unit) {
             modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // the size badge, with a colour for the size
             QuakeBadge(magnitude = quake.magnitude)
 
             Spacer(modifier = Modifier.width(14.dp))
@@ -191,7 +189,6 @@ fun QuakeItem(quake: Earthquake, distanceKm: Double?, onClick: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-
 
                 if (distanceKm != null) {
                     Text(
