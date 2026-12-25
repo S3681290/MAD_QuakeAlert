@@ -27,6 +27,7 @@ import com.example.quakealert.screens.MapScreen
 import com.example.quakealert.screens.QuakeDetailScreen
 import com.example.quakealert.screens.RecentQuakesScreen
 import com.example.quakealert.screens.SafetyTipsScreen
+import com.example.quakealert.screens.SplashScreen
 import com.example.quakealert.viewmodel.QuakeViewModel
 
 @Composable
@@ -39,17 +40,31 @@ fun AppNavigation() {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
+    val showBottomBar = currentRoute != null && currentRoute != Screen.Splash.route
+
     Scaffold(
         bottomBar = {
-            BottomBar(navController, currentRoute)
+            if (showBottomBar) {
+                BottomBar(navController, currentRoute)
+            }
         }
     ) { innerPadding ->
 
         NavHost(
             navController = navController,
-            startDestination = Screen.RecentQuakes.route,
+            startDestination = Screen.Splash.route,
             modifier = Modifier.padding(innerPadding)
         ) {
+
+            composable(Screen.Splash.route) {
+                SplashScreen(onFinished = {
+                    navController.navigate(Screen.RecentQuakes.route) {
+                        // remove the splash screen, so the back button does not return to it
+                        popUpTo(Screen.Splash.route) { inclusive = true }
+                    }
+                })
+            }
+
             composable(Screen.RecentQuakes.route) {
                 RecentQuakesScreen(
                     viewModel = quakeViewModel,
